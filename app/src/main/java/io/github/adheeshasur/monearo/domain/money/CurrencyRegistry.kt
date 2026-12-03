@@ -4,20 +4,58 @@ import java.util.Currency
 import java.util.Locale
 
 /**
+ * Determines whether an ISO 4217 currency code represents a currently active currency.
+ */
+fun interface CurrencyAvailabilityFilter {
+    fun isAvailable(currencyCode: String): Boolean
+}
+
+/**
+ * Pure JVM currency availability filter backed by active ISO 3166 country currency mappings
+ * plus active non-national ISO 4217 units (such as 4-decimal CLF/UYW), excluding historical
+ * obsolete codes such as DEM, BEF, and ITL without requiring Android APIs.
+ */
+object JvmCurrencyAvailabilityFilter : CurrencyAvailabilityFilter {
+
+    private val activeNonCountryCodes = setOf(
+        "CLF", // Chilean Unidad de Fomento (4 decimals)
+        "UYW", // Unidad Previsional (4 decimals)
+    )
+
+    private val activeCountryCurrencyCodes: Set<String> by lazy {
+        Locale.getISOCountries()
+            .asSequence()
+            .mapNotNull { countryCode ->
+                runCatching {
+                    val locale = Locale.Builder().setRegion(countryCode).build()
+                    Currency.getInstance(locale)?.currencyCode
+                }.getOrNull()
+            }
+            .toSet()
+    }
+
+    override fun isAvailable(currencyCode: String): Boolean =
+        currencyCode in activeCountryCurrencyCodes || currencyCode in activeNonCountryCodes
+}
+
+/**
  * Runtime ISO 4217 currency registry backed by platform java.util.Currency data.
  *
- * Filters out pseudo-currencies and invalid fraction-digit definitions while supporting
- * circulating 0, 2, 3, and 4 decimal currencies.
+ * Filters out obsolete ISO 4217 codes, pseudo-currencies, and invalid fraction-digit
+ * definitions while supporting valid 0, 2, 3, and supported 4 decimal currencies.
  */
 class CurrencyRegistry(
     availableCurrencies: Set<Currency> = Currency.getAvailableCurrencies(),
+    private val availabilityFilter: CurrencyAvailabilityFilter = JvmCurrencyAvailabilityFilter,
 ) {
     private val specsByCode: Map<String, CurrencySpec> = availableCurrencies
         .asSequence()
         .filter { currency ->
+            val code = currency.currencyCode
             val digits = currency.defaultFractionDigits
             digits in CurrencySpec.MIN_FRACTION_DIGITS..CurrencySpec.MAX_FRACTION_DIGITS &&
-                currency.currencyCode !in EXCLUDED_PSEUDO_CODES
+                code !in EXCLUDED_PSEUDO_CODES &&
+                availabilityFilter.isAvailable(code)
         }
         .map { currency ->
             CurrencySpec(

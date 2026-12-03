@@ -1,6 +1,7 @@
 package io.github.adheeshasur.monearo.domain.money
 
 import java.math.BigDecimal
+import java.util.Currency
 import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -41,20 +42,39 @@ class CurrencyRegistryAndMoneyTest {
     }
 
     @Test
-    fun rejectsInvalidObsoleteAndPseudoCurrencyCodes() {
-        assertNull(registry.findByCode(""))
-        assertNull(registry.findByCode("   "))
-        assertNull(registry.findByCode("US"))
-        assertNull(registry.findByCode("USDD"))
-        assertNull(registry.findByCode("123"))
-        assertNull(registry.findByCode("XXX"))
-        assertNull(registry.findByCode("XTS"))
-        assertNull(registry.findByCode("XAU"))
-        assertNull(registry.findByCode("ZZZ"))
+    fun rejectsObsoleteInvalidAndPseudoCurrencyCodes() {
+        val obsoleteCodes = listOf("DEM", "BEF", "ITL", "FRF", "ESP", "ATS", "NLG", "HRK", "SLL", "VEF", "ZWL")
+        for (code in obsoleteCodes) {
+            assertNull("Expected obsolete currency $code to be rejected", registry.findByCode(code))
+            assertThrows(IllegalArgumentException::class.java) {
+                registry.requireByCode(code)
+            }
+        }
+
+        val invalidAndPseudoCodes = listOf("", "   ", "US", "USDD", "123", "XXX", "XTS", "XAU", "ZZZ")
+        for (code in invalidAndPseudoCodes) {
+            assertNull("Expected invalid/pseudo currency '$code' to be rejected", registry.findByCode(code))
+        }
 
         assertThrows(IllegalArgumentException::class.java) {
             registry.requireByCode("XXX")
         }
+    }
+
+    @Test
+    fun respectsInjectedAvailabilityFilterWithoutAndroidDependencies() {
+        val customRegistry = CurrencyRegistry(
+            availableCurrencies = setOf(
+                Currency.getInstance("USD"),
+                Currency.getInstance("DEM"),
+                Currency.getInstance("JPY"),
+            ),
+            availabilityFilter = CurrencyAvailabilityFilter { code -> code != "DEM" },
+        )
+
+        assertNotNull(customRegistry.findByCode("USD"))
+        assertNotNull(customRegistry.findByCode("JPY"))
+        assertNull(customRegistry.findByCode("DEM"))
     }
 
     @Test

@@ -1,6 +1,7 @@
 package io.github.adheeshasur.monearo.di
 
 import android.content.Context
+import io.github.adheeshasur.monearo.core.formatting.AndroidIcuCurrencyAvailabilityFilter
 import io.github.adheeshasur.monearo.core.time.MonearoClock
 import io.github.adheeshasur.monearo.core.time.SystemMonearoClock
 import io.github.adheeshasur.monearo.data.local.database.MonearoDatabase
@@ -34,7 +35,11 @@ class DefaultAppContainer(context: Context) : AppContainer {
 
     override val clock: MonearoClock by lazy { SystemMonearoClock() }
 
-    override val currencyRegistry: CurrencyRegistry by lazy { CurrencyRegistry() }
+    override val currencyRegistry: CurrencyRegistry by lazy {
+        CurrencyRegistry(
+            availabilityFilter = AndroidIcuCurrencyAvailabilityFilter(clock = clock),
+        )
+    }
 
     override val database: MonearoDatabase by lazy {
         MonearoDatabase.create(
