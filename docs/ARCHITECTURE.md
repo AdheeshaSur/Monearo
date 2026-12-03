@@ -42,6 +42,7 @@ The UI must not access Room DAOs or entities directly. `ViewModel`s depend on re
       domain/
         model/
         money/
+        calculation/
         repository/
       data/
         local/
