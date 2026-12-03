@@ -21,12 +21,20 @@ class DataStorePreferencesRepository(
         preferencesDataStore.setPreferredCurrencyCode(spec.code)
     }
 
+    override suspend fun completeOnboarding(currencyCode: String) {
+        val spec = currencyRegistry.requireByCode(currencyCode)
+        preferencesDataStore.completeOnboarding(spec.code)
+    }
+
     override suspend fun setThemePreference(themePreference: ThemePreference) {
         preferencesDataStore.setThemePreference(themePreference)
     }
 
     override suspend fun setOnboardingCompleted(completed: Boolean) {
-        preferencesDataStore.setOnboardingCompleted(completed)
+        preferencesDataStore.setOnboardingCompleted(
+            completed = completed,
+            isValidCurrency = { code -> code != null && currencyRegistry.findByCode(code) != null },
+        )
     }
 
     override suspend fun setSelectedReportingPeriod(period: YearMonth) {

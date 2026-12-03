@@ -18,9 +18,12 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
@@ -28,13 +31,16 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import io.github.adheeshasur.monearo.MonearoApplication
 import io.github.adheeshasur.monearo.R
+import io.github.adheeshasur.monearo.di.MonearoViewModelFactory
 import io.github.adheeshasur.monearo.feature.budgets.BudgetsScreen
 import io.github.adheeshasur.monearo.feature.dashboard.DashboardScreen
 import io.github.adheeshasur.monearo.feature.reports.ReportsScreen
 import io.github.adheeshasur.monearo.feature.settings.SettingsScreen
 import io.github.adheeshasur.monearo.feature.transactions.TransactionsScreen
 import io.github.adheeshasur.monearo.feature.welcome.WelcomeScreen
+import io.github.adheeshasur.monearo.feature.welcome.WelcomeViewModel
 
 /**
  * Root Compose shell with responsive NavigationBar / NavigationRail and type-safe routes.
@@ -46,6 +52,7 @@ fun MonearoApp(
     modifier: Modifier = Modifier,
     startDestination: MonearoRoute = MonearoRoute.Welcome,
     navController: NavHostController = rememberNavController(),
+    welcomeViewModelFactory: ViewModelProvider.Factory? = null,
 ) {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = backStackEntry?.destination
@@ -55,6 +62,10 @@ fun MonearoApp(
     }
     val isSettings = currentDestination?.hasRoute<MonearoRoute.Settings>() == true
     val showPrimaryChrome = currentTopLevel != null
+
+    val resolvedFactory = welcomeViewModelFactory ?: MonearoViewModelFactory(
+        (LocalContext.current.applicationContext as MonearoApplication).appContainer,
+    )
 
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         val useRail = maxWidth >= 600.dp
@@ -149,6 +160,7 @@ fun MonearoApp(
                 MonearoNavHost(
                     navController = navController,
                     startDestination = startDestination,
+                    welcomeViewModelFactory = resolvedFactory,
                     modifier = Modifier.weight(1f),
                 )
             }
@@ -160,6 +172,7 @@ fun MonearoApp(
 private fun MonearoNavHost(
     navController: NavHostController,
     startDestination: MonearoRoute,
+    welcomeViewModelFactory: ViewModelProvider.Factory,
     modifier: Modifier = Modifier,
 ) {
     NavHost(
@@ -168,7 +181,9 @@ private fun MonearoNavHost(
         modifier = modifier,
     ) {
         composable<MonearoRoute.Welcome> {
+            val welcomeViewModel: WelcomeViewModel = viewModel(factory = welcomeViewModelFactory)
             WelcomeScreen(
+                viewModel = welcomeViewModel,
                 onContinueToDashboard = {
                     navController.navigate(MonearoRoute.Dashboard) {
                         popUpTo<MonearoRoute.Welcome> { inclusive = true }

@@ -5,6 +5,7 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.platform.app.InstrumentationRegistry
 import io.github.adheeshasur.monearo.core.design.MonearoTheme
 import io.github.adheeshasur.monearo.navigation.MonearoApp
@@ -28,7 +29,9 @@ class MonearoAppSmokeTest {
         // 1. Welcome screen
         composeRule.onNodeWithText(context.getString(R.string.welcome_title)).assertIsDisplayed()
         composeRule.onNodeWithText(context.getString(R.string.app_tagline)).assertIsDisplayed()
-        composeRule.onNodeWithText(context.getString(R.string.cta_get_started)).performClick()
+        composeRule.onNodeWithText(context.getString(R.string.cta_get_started))
+            .performScrollTo()
+            .performClick()
 
         // 2. Dashboard
         composeRule.onNodeWithText(context.getString(R.string.dashboard_empty_title)).assertIsDisplayed()

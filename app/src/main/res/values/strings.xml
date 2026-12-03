@@ -2,6 +2,9 @@
     <string name="app_name">Monearo</string>
     <string name="app_tagline">Your Money. Your Control.</string>
 
+    <!-- App entry -->
+    <string name="loading_preferences">Loading preferences</string>
+
     <!-- Top-level navigation -->
     <string name="nav_dashboard">Dashboard</string>
     <string name="nav_transactions">Transactions</string>
@@ -10,7 +13,7 @@
     <string name="nav_settings">Settings</string>
     <string name="nav_back">Navigate back</string>
 
-    <!-- Initial welcome / dashboard foundation -->
+    <!-- Initial welcome / onboarding -->
     <string name="welcome_title">Private, offline personal finance</string>
     <string name="welcome_body">Your financial records stay on your device by default. Track multi-currency income and expenses, set monthly budgets, and export backups whenever you choose.</string>
     <string name="trust_offline_title">Works offline</string>
@@ -19,6 +22,19 @@
     <string name="trust_accuracy_body">Amounts are stored in exact integer minor units per ISO 4217 currency without mixing currencies.</string>
     <string name="trust_ownership_title">Full data ownership</string>
     <string name="trust_ownership_body">Export transactions to CSV or create and restore versioned JSON backups locally.</string>
+
+    <string name="onboarding_currency_label">Preferred default currency</string>
+    <string name="onboarding_currency_hint">Used as the default for new transactions. You can record transactions in any supported currency.</string>
+    <string name="onboarding_currency_change">Change</string>
+    <string name="onboarding_currency_picker_title">Choose default currency</string>
+    <string name="onboarding_currency_search_label">Search by code or currency name</string>
+    <string name="onboarding_currency_no_matches">No matching currencies found.</string>
+    <string name="onboarding_currency_close">Close</string>
+    <string name="onboarding_currency_fraction_digits">%1$d decimal places</string>
+    <string name="onboarding_currency_zero_decimals">No decimal places</string>
+    <string name="onboarding_saving">Saving…</string>
+    <string name="onboarding_invalid_currency_error">Please select a valid supported ISO 4217 currency before continuing.</string>
+    <string name="onboarding_save_error">Could not save your currency preference. Please try again.</string>
 
     <!-- Empty / Phase 1 foundation screen states -->
     <string name="dashboard_empty_title">No transactions yet</string>

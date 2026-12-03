@@ -59,14 +59,30 @@ class UserPreferencesDataStore(
         }
     }
 
+    suspend fun completeOnboarding(currencyCode: String) {
+        dataStore.edit { prefs ->
+            prefs[KEY_PREFERRED_CURRENCY_CODE] = currencyCode
+            prefs[KEY_ONBOARDING_COMPLETED] = true
+        }
+    }
+
     suspend fun setThemePreference(themePreference: ThemePreference) {
         dataStore.edit { prefs ->
             prefs[KEY_THEME_PREFERENCE] = themePreference.name
         }
     }
 
-    suspend fun setOnboardingCompleted(completed: Boolean) {
+    suspend fun setOnboardingCompleted(
+        completed: Boolean,
+        isValidCurrency: (String?) -> Boolean = { !it.isNullOrBlank() },
+    ) {
         dataStore.edit { prefs ->
+            if (completed) {
+                val savedCode = prefs[KEY_PREFERRED_CURRENCY_CODE]
+                require(isValidCurrency(savedCode)) {
+                    "Cannot mark onboarding complete without a valid preferred currency"
+                }
+            }
             prefs[KEY_ONBOARDING_COMPLETED] = completed
         }
     }

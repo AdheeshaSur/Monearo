@@ -10,6 +10,12 @@ interface PreferencesRepository {
 
     suspend fun setPreferredCurrencyCode(currencyCode: String)
 
+    /**
+     * Atomically validates and persists the preferred currency code together with
+     * onboarding completion in a single preferences transaction.
+     */
+    suspend fun completeOnboarding(currencyCode: String)
+
     suspend fun setThemePreference(themePreference: ThemePreference)
 
     suspend fun setOnboardingCompleted(completed: Boolean)

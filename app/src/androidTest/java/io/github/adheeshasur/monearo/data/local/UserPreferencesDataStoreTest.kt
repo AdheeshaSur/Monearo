@@ -70,6 +70,12 @@ class UserPreferencesDataStoreTest {
         assertFalse(initial.onboardingCompleted)
         assertEquals(YearMonth.of(2026, 12), initial.selectedReportingPeriod)
 
+        assertThrows(IllegalArgumentException::class.java) {
+            kotlinx.coroutines.runBlocking {
+                repository.setOnboardingCompleted(true)
+            }
+        }
+
         repository.setPreferredCurrencyCode(" lkr ")
         repository.setThemePreference(ThemePreference.DARK)
         repository.setOnboardingCompleted(true)
@@ -81,10 +87,32 @@ class UserPreferencesDataStoreTest {
         assertTrue(updated.onboardingCompleted)
         assertEquals(YearMonth.of(2026, 11), updated.selectedReportingPeriod)
 
+        repository.setThemePreference(ThemePreference.LIGHT)
+        assertEquals(ThemePreference.LIGHT, repository.observePreferences().first().themePreference)
+        repository.setThemePreference(ThemePreference.SYSTEM)
+        assertEquals(ThemePreference.SYSTEM, repository.observePreferences().first().themePreference)
+
         assertThrows(IllegalArgumentException::class.java) {
             kotlinx.coroutines.runBlocking {
                 repository.setPreferredCurrencyCode("XXX")
             }
         }
+    }
+
+    @Test
+    fun completeOnboardingAtomicallySavesCurrencyAndRejectsInvalidCodes() = runTest {
+        assertThrows(IllegalArgumentException::class.java) {
+            kotlinx.coroutines.runBlocking {
+                repository.completeOnboarding("DEM")
+            }
+        }
+        val afterInvalid = repository.observePreferences().first()
+        assertNull(afterInvalid.preferredCurrencyCode)
+        assertFalse(afterInvalid.onboardingCompleted)
+
+        repository.completeOnboarding(" jpy ")
+        val completed = repository.observePreferences().first()
+        assertEquals("JPY", completed.preferredCurrencyCode)
+        assertTrue(completed.onboardingCompleted)
     }
 }
