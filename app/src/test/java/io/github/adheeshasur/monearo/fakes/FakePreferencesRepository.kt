@@ -5,10 +5,12 @@ import io.github.adheeshasur.monearo.domain.model.UserPreferences
 import io.github.adheeshasur.monearo.domain.money.CurrencyRegistry
 import io.github.adheeshasur.monearo.domain.repository.PreferencesRepository
 import java.time.YearMonth
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 
 class FakePreferencesRepository(
@@ -23,6 +25,15 @@ class FakePreferencesRepository(
 
     private val state = MutableStateFlow(initialPreferences)
     var completeOnboardingError: Throwable? = null
+    var observeError: Throwable? = null
+    var setPreferredCurrencyError: Throwable? = null
+    var setThemePreferenceError: Throwable? = null
+    var pendingSaveGate: CompletableDeferred<Unit>? = null
+
+    var setPreferredCurrencyCallCount: Int = 0
+        private set
+    var setThemePreferenceCallCount: Int = 0
+        private set
 
     fun emitPreferences(preferences: UserPreferences) {
         state.value = preferences
@@ -30,9 +41,17 @@ class FakePreferencesRepository(
 
     fun currentPreferencesOrNull(): UserPreferences? = state.value
 
-    override fun observePreferences(): Flow<UserPreferences> = state.asStateFlow().filterNotNull()
+    override fun observePreferences(): Flow<UserPreferences> = state.asStateFlow()
+        .filterNotNull()
+        .map { prefs ->
+            observeError?.let { throw it }
+            prefs
+        }
 
     override suspend fun setPreferredCurrencyCode(currencyCode: String) {
+        setPreferredCurrencyCallCount++
+        pendingSaveGate?.await()
+        setPreferredCurrencyError?.let { throw it }
         val spec = currencyRegistry.requireByCode(currencyCode)
         state.update { current ->
             requireNotNull(current).copy(preferredCurrencyCode = spec.code)
@@ -51,6 +70,9 @@ class FakePreferencesRepository(
     }
 
     override suspend fun setThemePreference(themePreference: ThemePreference) {
+        setThemePreferenceCallCount++
+        pendingSaveGate?.await()
+        setThemePreferenceError?.let { throw it }
         state.update { current ->
             requireNotNull(current).copy(themePreference = themePreference)
         }

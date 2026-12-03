@@ -46,7 +46,7 @@
     <string name="reports_empty_title">Spending Reports</string>
     <string name="reports_empty_body">Period summaries, category breakdowns, and month-to-month comparisons grouped by currency.</string>
     <string name="settings_title">Settings</string>
-    <string name="settings_body">Preferred default currency, theme, category management, CSV export, and JSON backup/restore will appear here.</string>
+    <string name="settings_body">All financial records stay stored locally on your device. No account, cloud sync, or internet access is required; CSV export and JSON backup/restore will appear here.</string>
     <string name="cta_open_settings">Open settings</string>
     <string name="cta_get_started">Continue to Dashboard</string>
 
@@ -200,4 +200,27 @@
     <string name="categories_feedback_duplicate_restore">Cannot restore \"%1$s\" because an active category with that name already exists. Rename one of them first.</string>
     <string name="categories_feedback_action_failed">Could not update category. Please try again.</string>
     <string name="categories_feedback_dismiss">Dismiss</string>
+
+    <!-- Settings Preferences (Phase 3 Slice 6) -->
+    <string name="settings_section_general">General</string>
+    <string name="settings_section_categories">Categories</string>
+    <string name="settings_section_data_privacy">Data &amp; privacy</string>
+    <string name="settings_loading_preferences">Loading preferences…</string>
+    <string name="settings_error_title">Unable to load preferences</string>
+    <string name="settings_error_body">Your saved preferences could not be loaded right now. Please try again.</string>
+    <string name="settings_preferred_currency_label">Preferred currency</string>
+    <string name="settings_preferred_currency_summary">%1$s — %2$s</string>
+    <string name="settings_preferred_currency_hint">Used as the default for new transactions. Existing transactions keep their recorded currencies and amounts.</string>
+    <string name="settings_theme_label">Appearance</string>
+    <string name="settings_theme_system">System</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_dark">Dark</string>
+    <string name="settings_theme_system_hint">Follows your device display setting.</string>
+    <string name="settings_theme_light_hint">Always uses the light appearance.</string>
+    <string name="settings_theme_dark_hint">Always uses the dark appearance.</string>
+    <string name="settings_privacy_card_title">Local-first by design</string>
+    <string name="settings_feedback_currency_updated">Default currency set to %1$s — %2$s. Existing records remain unchanged.</string>
+    <string name="settings_feedback_theme_updated">Appearance updated to %1$s.</string>
+    <string name="settings_feedback_currency_save_error">Could not save your preferred currency. Your previous selection was kept—please try again.</string>
+    <string name="settings_feedback_theme_save_error">Could not save your appearance preference. Your previous selection was kept—please try again.</string>
 </resources>

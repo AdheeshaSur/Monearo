@@ -43,6 +43,7 @@ import io.github.adheeshasur.monearo.feature.dashboard.DashboardScreen
 import io.github.adheeshasur.monearo.feature.dashboard.DashboardViewModel
 import io.github.adheeshasur.monearo.feature.reports.ReportsScreen
 import io.github.adheeshasur.monearo.feature.settings.SettingsScreen
+import io.github.adheeshasur.monearo.feature.settings.SettingsViewModel
 import io.github.adheeshasur.monearo.feature.transactions.TransactionEditorScreen
 import io.github.adheeshasur.monearo.feature.transactions.TransactionEditorViewModel
 import io.github.adheeshasur.monearo.feature.transactions.TransactionsScreen
@@ -66,6 +67,7 @@ fun MonearoApp(
     transactionsViewModelFactory: ViewModelProvider.Factory? = null,
     transactionEditorFactoryProvider: ((Long?) -> ViewModelProvider.Factory)? = null,
     categoryManagementViewModelFactory: ViewModelProvider.Factory? = null,
+    settingsViewModelFactory: ViewModelProvider.Factory? = null,
 ) {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = backStackEntry?.destination
@@ -87,6 +89,8 @@ fun MonearoApp(
     val resolvedEditorFactoryProvider = transactionEditorFactoryProvider
         ?: { transactionId -> MonearoViewModelFactory(resolvedContainer, transactionId = transactionId) }
     val resolvedCategoryManagementFactory = categoryManagementViewModelFactory
+        ?: MonearoViewModelFactory(resolvedContainer)
+    val resolvedSettingsFactory = settingsViewModelFactory
         ?: MonearoViewModelFactory(resolvedContainer)
 
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
@@ -187,6 +191,7 @@ fun MonearoApp(
                     transactionsViewModelFactory = resolvedTransactionsFactory,
                     transactionEditorFactoryProvider = resolvedEditorFactoryProvider,
                     categoryManagementViewModelFactory = resolvedCategoryManagementFactory,
+                    settingsViewModelFactory = resolvedSettingsFactory,
                     modifier = Modifier.weight(1f),
                 )
             }
@@ -203,6 +208,7 @@ private fun MonearoNavHost(
     transactionsViewModelFactory: ViewModelProvider.Factory,
     transactionEditorFactoryProvider: (Long?) -> ViewModelProvider.Factory,
     categoryManagementViewModelFactory: ViewModelProvider.Factory,
+    settingsViewModelFactory: ViewModelProvider.Factory,
     modifier: Modifier = Modifier,
 ) {
     NavHost(
@@ -282,7 +288,11 @@ private fun MonearoNavHost(
             ReportsScreen()
         }
         composable<MonearoRoute.Settings> {
+            val settingsViewModel: SettingsViewModel = viewModel(
+                factory = settingsViewModelFactory,
+            )
             SettingsScreen(
+                viewModel = settingsViewModel,
                 onManageCategories = {
                     navController.navigate(MonearoRoute.Categories) {
                         launchSingleTop = true
