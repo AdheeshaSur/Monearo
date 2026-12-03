@@ -2,6 +2,7 @@ package io.github.adheeshasur.monearo
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -33,12 +34,20 @@ class MonearoAppSmokeTest {
             .performScrollTo()
             .performClick()
 
-        // 2. Dashboard
-        composeRule.onNodeWithText(context.getString(R.string.dashboard_empty_title)).assertIsDisplayed()
+        // 2. Dashboard (waits for async onboarding persistence before navigation completes)
+        val dashboardTitle = context.getString(R.string.dashboard_empty_title)
+        composeRule.waitUntil(timeoutMillis = 3_000L) {
+            composeRule.onAllNodesWithText(dashboardTitle).fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onNodeWithText(dashboardTitle).assertIsDisplayed()
 
-        // 3. Transactions
+        // 3. Transactions (waits for initial Room ledger query)
         composeRule.onNodeWithText(context.getString(R.string.nav_transactions)).performClick()
-        composeRule.onNodeWithText(context.getString(R.string.transactions_empty_body)).assertIsDisplayed()
+        val transactionsEmptyBody = context.getString(R.string.transactions_empty_body)
+        composeRule.waitUntil(timeoutMillis = 3_000L) {
+            composeRule.onAllNodesWithText(transactionsEmptyBody).fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onNodeWithText(transactionsEmptyBody).assertIsDisplayed()
 
         // 4. Budgets
         composeRule.onNodeWithText(context.getString(R.string.nav_budgets)).performClick()

@@ -4,6 +4,7 @@ import io.github.adheeshasur.monearo.domain.model.Transaction
 import io.github.adheeshasur.monearo.domain.model.TransactionDraft
 import io.github.adheeshasur.monearo.domain.model.TransactionFilter
 import io.github.adheeshasur.monearo.domain.repository.TransactionRepository
+import java.util.Locale
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -28,10 +29,44 @@ class FakeTransactionRepository(
     var deleteCallCount: Int = 0
         private set
 
+    var observeError: Throwable? = null
+
     fun currentTransactions(): List<Transaction> = state.value
 
     override fun observeTransactions(filter: TransactionFilter): Flow<List<Transaction>> =
-        state.map { it }
+        state.map { list ->
+            observeError?.let { throw it }
+            val normalizedCurrency = filter.currencyCode
+                ?.trim()
+                ?.takeIf { it.isNotEmpty() }
+                ?.uppercase(Locale.ROOT)
+            val normalizedQuery = filter.searchQuery.trim().lowercase(Locale.ROOT)
+
+            list.filter { tx ->
+                (filter.type == null || tx.type == filter.type) &&
+                    (filter.categoryId == null || tx.categoryId == filter.categoryId) &&
+                    (normalizedCurrency == null || tx.money.currencyCode == normalizedCurrency) &&
+                    (filter.startDate == null || !tx.transactionDate.isBefore(filter.startDate)) &&
+                    (filter.endDate == null || !tx.transactionDate.isAfter(filter.endDate)) &&
+                    (normalizedQuery.isEmpty() || tx.note.orEmpty().lowercase(Locale.ROOT).contains(normalizedQuery))
+            }.sortedWith(
+                compareByDescending<Transaction> { it.transactionDate }
+                    .thenByDescending { it.createdAtEpochMillis }
+                    .thenByDescending { it.id },
+            )
+        }
+
+    override fun observeTransactionCount(): Flow<Int> =
+        state.map { list ->
+            observeError?.let { throw it }
+            list.size
+        }
+
+    override fun observeDistinctCurrencyCodes(): Flow<List<String>> =
+        state.map { list ->
+            observeError?.let { throw it }
+            list.map { it.money.currencyCode }.distinct().sorted()
+        }
 
     override fun observeById(id: Long): Flow<Transaction?> =
         state.map { list -> list.firstOrNull { it.id == id } }

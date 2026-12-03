@@ -8,6 +8,10 @@ import kotlinx.coroutines.flow.Flow
 interface TransactionRepository {
     fun observeTransactions(filter: TransactionFilter = TransactionFilter()): Flow<List<Transaction>>
 
+    fun observeTransactionCount(): Flow<Int>
+
+    fun observeDistinctCurrencyCodes(): Flow<List<String>>
+
     fun observeById(id: Long): Flow<Transaction?>
 
     suspend fun getById(id: Long): Transaction?

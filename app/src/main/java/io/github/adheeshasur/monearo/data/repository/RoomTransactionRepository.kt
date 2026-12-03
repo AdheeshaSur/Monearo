@@ -41,6 +41,12 @@ class RoomTransactionRepository(
         ).map { entities -> entities.map(TransactionEntity::toDomain) }
     }
 
+    override fun observeTransactionCount(): Flow<Int> =
+        transactionDao.observeTransactionCount()
+
+    override fun observeDistinctCurrencyCodes(): Flow<List<String>> =
+        transactionDao.observeDistinctCurrencyCodes()
+
     override fun observeById(id: Long): Flow<Transaction?> =
         transactionDao.observeById(id).map { it?.toDomain() }
 

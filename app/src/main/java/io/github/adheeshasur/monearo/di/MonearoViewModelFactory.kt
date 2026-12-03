@@ -3,6 +3,7 @@ package io.github.adheeshasur.monearo.di
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import io.github.adheeshasur.monearo.feature.transactions.TransactionEditorViewModel
+import io.github.adheeshasur.monearo.feature.transactions.TransactionsViewModel
 import io.github.adheeshasur.monearo.feature.welcome.WelcomeViewModel
 import io.github.adheeshasur.monearo.navigation.AppEntryViewModel
 
@@ -27,6 +28,15 @@ class MonearoViewModelFactory(
             WelcomeViewModel(
                 preferencesRepository = appContainer.preferencesRepository,
                 currencyRegistry = appContainer.currencyRegistry,
+            ) as T
+        }
+
+        modelClass.isAssignableFrom(TransactionsViewModel::class.java) -> {
+            TransactionsViewModel(
+                transactionRepository = appContainer.transactionRepository,
+                categoryRepository = appContainer.categoryRepository,
+                currencyRegistry = appContainer.currencyRegistry,
+                clock = appContainer.clock,
             ) as T
         }
 

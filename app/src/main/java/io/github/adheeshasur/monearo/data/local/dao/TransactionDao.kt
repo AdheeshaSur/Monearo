@@ -34,6 +34,12 @@ interface TransactionDao {
         searchPattern: String,
     ): Flow<List<TransactionEntity>>
 
+    @Query("SELECT COUNT(*) FROM transactions")
+    fun observeTransactionCount(): Flow<Int>
+
+    @Query("SELECT DISTINCT currency_code FROM transactions ORDER BY currency_code ASC")
+    fun observeDistinctCurrencyCodes(): Flow<List<String>>
+
     @Query("SELECT * FROM transactions WHERE id = :id")
     fun observeById(id: Long): Flow<TransactionEntity?>
 
