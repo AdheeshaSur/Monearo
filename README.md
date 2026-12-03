@@ -50,6 +50,7 @@ See docs/ARCHITECTURE.md before implementation.
 - docs/ARCHITECTURE.md
 - docs/DECISIONS.md
 - docs/ROADMAP.md
+- docs/GIT_WORKFLOW.md — Git branching, commit, and Pull Request workflow
 
 ## Development
 
