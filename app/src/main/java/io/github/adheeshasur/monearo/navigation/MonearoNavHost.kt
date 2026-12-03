@@ -1,0 +1,209 @@
+package io.github.adheeshasur.monearo.navigation
+
+import android.annotation.SuppressLint
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.navigation.NavDestination.Companion.hasRoute
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import io.github.adheeshasur.monearo.R
+import io.github.adheeshasur.monearo.feature.budgets.BudgetsScreen
+import io.github.adheeshasur.monearo.feature.dashboard.DashboardScreen
+import io.github.adheeshasur.monearo.feature.reports.ReportsScreen
+import io.github.adheeshasur.monearo.feature.settings.SettingsScreen
+import io.github.adheeshasur.monearo.feature.transactions.TransactionsScreen
+import io.github.adheeshasur.monearo.feature.welcome.WelcomeScreen
+
+/**
+ * Root Compose shell with responsive NavigationBar / NavigationRail and type-safe routes.
+ */
+@SuppressLint("UnusedBoxWithConstraintsScope")
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun MonearoApp(
+    modifier: Modifier = Modifier,
+    startDestination: MonearoRoute = MonearoRoute.Welcome,
+    navController: NavHostController = rememberNavController(),
+) {
+    val backStackEntry by navController.currentBackStackEntryAsState()
+    val currentDestination = backStackEntry?.destination
+
+    val currentTopLevel = TopLevelDestination.entries.firstOrNull { destination ->
+        currentDestination?.hasRoute(destination.route::class) == true
+    }
+    val isSettings = currentDestination?.hasRoute<MonearoRoute.Settings>() == true
+    val showPrimaryChrome = currentTopLevel != null
+
+    BoxWithConstraints(modifier = modifier.fillMaxSize()) {
+        val useRail = maxWidth >= 600.dp
+
+        Scaffold(
+            topBar = {
+                if (showPrimaryChrome) {
+                    TopAppBar(
+                        title = {
+                            Text(text = stringResource(id = currentTopLevel.labelRes))
+                        },
+                        actions = {
+                            IconButton(
+                                onClick = {
+                                    navController.navigate(MonearoRoute.Settings) {
+                                        launchSingleTop = true
+                                    }
+                                },
+                            ) {
+                                Icon(
+                                    painter = painterResource(id = R.drawable.ic_settings),
+                                    contentDescription = stringResource(id = R.string.cta_open_settings),
+                                )
+                            }
+                        },
+                    )
+                } else if (isSettings) {
+                    TopAppBar(
+                        title = {
+                            Text(text = stringResource(id = R.string.nav_settings))
+                        },
+                        navigationIcon = {
+                            IconButton(onClick = { navController.navigateUp() }) {
+                                Icon(
+                                    painter = painterResource(id = R.drawable.ic_arrow_back),
+                                    contentDescription = stringResource(id = R.string.nav_back),
+                                )
+                            }
+                        },
+                    )
+                }
+            },
+            bottomBar = {
+                if (showPrimaryChrome && !useRail) {
+                    NavigationBar {
+                        TopLevelDestination.entries.forEach { destination ->
+                            val selected = currentTopLevel == destination
+                            NavigationBarItem(
+                                selected = selected,
+                                onClick = { navigateToTopLevel(navController, destination) },
+                                icon = {
+                                    Icon(
+                                        painter = painterResource(id = destination.iconRes),
+                                        contentDescription = null,
+                                    )
+                                },
+                                label = {
+                                    Text(text = stringResource(id = destination.labelRes))
+                                },
+                            )
+                        }
+                    }
+                }
+            },
+        ) { innerPadding ->
+            Row(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding),
+            ) {
+                if (showPrimaryChrome && useRail) {
+                    NavigationRail {
+                        TopLevelDestination.entries.forEach { destination ->
+                            val selected = currentTopLevel == destination
+                            NavigationRailItem(
+                                selected = selected,
+                                onClick = { navigateToTopLevel(navController, destination) },
+                                icon = {
+                                    Icon(
+                                        painter = painterResource(id = destination.iconRes),
+                                        contentDescription = null,
+                                    )
+                                },
+                                label = {
+                                    Text(text = stringResource(id = destination.labelRes))
+                                },
+                            )
+                        }
+                    }
+                }
+
+                MonearoNavHost(
+                    navController = navController,
+                    startDestination = startDestination,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun MonearoNavHost(
+    navController: NavHostController,
+    startDestination: MonearoRoute,
+    modifier: Modifier = Modifier,
+) {
+    NavHost(
+        navController = navController,
+        startDestination = startDestination,
+        modifier = modifier,
+    ) {
+        composable<MonearoRoute.Welcome> {
+            WelcomeScreen(
+                onContinueToDashboard = {
+                    navController.navigate(MonearoRoute.Dashboard) {
+                        popUpTo<MonearoRoute.Welcome> { inclusive = true }
+                        launchSingleTop = true
+                    }
+                },
+            )
+        }
+        composable<MonearoRoute.Dashboard> {
+            DashboardScreen()
+        }
+        composable<MonearoRoute.Transactions> {
+            TransactionsScreen()
+        }
+        composable<MonearoRoute.Budgets> {
+            BudgetsScreen()
+        }
+        composable<MonearoRoute.Reports> {
+            ReportsScreen()
+        }
+        composable<MonearoRoute.Settings> {
+            SettingsScreen()
+        }
+    }
+}
+
+private fun navigateToTopLevel(
+    navController: NavHostController,
+    destination: TopLevelDestination,
+) {
+    navController.navigate(destination.route) {
+        popUpTo(navController.graph.findStartDestination().id) {
+            saveState = true
+        }
+        launchSingleTop = true
+        restoreState = true
+    }
+}
