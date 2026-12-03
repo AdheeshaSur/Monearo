@@ -5,6 +5,10 @@ import io.github.adheeshasur.monearo.domain.model.CategoryDeletionOutcome
 import io.github.adheeshasur.monearo.domain.model.TransactionType
 import kotlinx.coroutines.flow.Flow
 
+class DuplicateCategoryNameException(
+    message: String,
+) : IllegalArgumentException(message)
+
 interface CategoryRepository {
     fun observeCategories(
         type: TransactionType? = null,

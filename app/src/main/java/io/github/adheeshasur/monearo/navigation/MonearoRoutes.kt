@@ -29,6 +29,9 @@ sealed interface MonearoRoute {
 
     @Serializable
     data object Settings : MonearoRoute
+
+    @Serializable
+    data object Categories : MonearoRoute
 }
 
 /**

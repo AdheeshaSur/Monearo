@@ -10,6 +10,7 @@ import io.github.adheeshasur.monearo.domain.model.Category
 import io.github.adheeshasur.monearo.domain.model.CategoryDeletionOutcome
 import io.github.adheeshasur.monearo.domain.model.TransactionType
 import io.github.adheeshasur.monearo.domain.repository.CategoryRepository
+import io.github.adheeshasur.monearo.domain.repository.DuplicateCategoryNameException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -34,7 +35,11 @@ class RoomCategoryRepository(
 
         return database.withTransaction {
             val duplicateCount = categoryDao.countActiveByNameAndType(trimmedName, type)
-            require(duplicateCount == 0) { "An active $type category with this name already exists" }
+            if (duplicateCount > 0) {
+                throw DuplicateCategoryNameException(
+                    "An active $type category with this name already exists",
+                )
+            }
 
             val now = clock.nowEpochMillis()
             val entity = CategoryEntity(
@@ -64,8 +69,10 @@ class RoomCategoryRepository(
                     type = existing.type,
                     excludeId = id,
                 )
-                require(duplicateCount == 0) {
-                    "An active ${existing.type} category with this name already exists"
+                if (duplicateCount > 0) {
+                    throw DuplicateCategoryNameException(
+                        "An active ${existing.type} category with this name already exists",
+                    )
                 }
             }
             categoryDao.update(
@@ -88,8 +95,10 @@ class RoomCategoryRepository(
                     type = existing.type,
                     excludeId = id,
                 )
-                require(duplicateCount == 0) {
-                    "An active ${existing.type} category with this name already exists"
+                if (duplicateCount > 0) {
+                    throw DuplicateCategoryNameException(
+                        "An active ${existing.type} category with this name already exists",
+                    )
                 }
             }
             categoryDao.updateArchived(

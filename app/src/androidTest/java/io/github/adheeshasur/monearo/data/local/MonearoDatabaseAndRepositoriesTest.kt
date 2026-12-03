@@ -247,6 +247,25 @@ class MonearoDatabaseAndRepositoriesTest {
         assertNotNull(archived)
         assertTrue(archived!!.isArchived)
         assertNotNull(transactionRepo.getById(txId))
+
+        // Category linked ONLY to a budget (no transactions) also archives instead of deleting
+        val budgetOnlyCategory = categoryRepo.createCategory("Budgeted Hobbies", TransactionType.EXPENSE)
+        val budgetId = budgetRepo.createOrUpdateBudget(
+            BudgetDraft(
+                limit = Money(10_000L, "USD", 2),
+                scope = BudgetScope.CATEGORY,
+                categoryId = budgetOnlyCategory.id,
+                startYearMonth = YearMonth.of(2026, 12),
+            ),
+        )
+        assertEquals(
+            CategoryDeletionOutcome.ARCHIVED_BECAUSE_IN_USE,
+            categoryRepo.deleteSafely(budgetOnlyCategory.id),
+        )
+        val archivedBudgetCat = categoryRepo.getById(budgetOnlyCategory.id)
+        assertNotNull(archivedBudgetCat)
+        assertTrue(archivedBudgetCat!!.isArchived)
+        assertNotNull(budgetRepo.getById(budgetId))
     }
 
     @Test
