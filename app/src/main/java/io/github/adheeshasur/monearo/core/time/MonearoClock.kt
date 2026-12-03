@@ -4,6 +4,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.ZoneId
+import java.time.ZoneOffset
 
 /**
  * Time abstraction for deterministic date/period checks and testing.
@@ -35,4 +36,17 @@ object PeriodBoundaries {
 
     fun contains(month: YearMonth, date: LocalDate): Boolean =
         !date.isBefore(month.atDay(1)) && !date.isAfter(month.atEndOfMonth())
+}
+
+/**
+ * Converts between [LocalDate] and Material 3 DatePicker UTC epoch milliseconds without
+ * timezone-induced day shifts.
+ */
+object DatePickerUtcConverter {
+
+    fun toUtcEpochMillis(date: LocalDate): Long =
+        date.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+
+    fun toLocalDate(utcEpochMillis: Long): LocalDate =
+        Instant.ofEpochMilli(utcEpochMillis).atZone(ZoneOffset.UTC).toLocalDate()
 }

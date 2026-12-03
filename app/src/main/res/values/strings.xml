@@ -49,4 +49,49 @@
     <string name="settings_body">Preferred default currency, theme, category management, CSV export, and JSON backup/restore will appear here.</string>
     <string name="cta_open_settings">Open settings</string>
     <string name="cta_get_started">Continue to Dashboard</string>
+
+    <!-- Transaction editor (Phase 3 Slice 2) -->
+    <string name="cta_add_transaction">Add transaction</string>
+    <string name="transaction_editor_add_title">Add transaction</string>
+    <string name="transaction_editor_edit_title">Edit transaction</string>
+    <string name="transaction_editor_loading">Loading transaction</string>
+    <string name="transaction_missing_title">Transaction not found</string>
+    <string name="transaction_missing_body">This transaction may have already been deleted.</string>
+    <string name="transaction_missing_back">Go back</string>
+    <string name="transaction_type_label">Transaction type</string>
+    <string name="transaction_type_expense">Expense</string>
+    <string name="transaction_type_income">Income</string>
+    <string name="transaction_currency_label">Currency</string>
+    <string name="transaction_amount_label">Amount</string>
+    <string name="transaction_category_label">Category</string>
+    <string name="transaction_category_placeholder">Select a category</string>
+    <string name="transaction_category_picker_title">Choose category</string>
+    <string name="transaction_category_archived_badge">Archived</string>
+    <string name="transaction_category_empty">No categories available for this type.</string>
+    <string name="transaction_date_label">Date</string>
+    <string name="transaction_date_picker_confirm">Select</string>
+    <string name="transaction_date_picker_cancel">Cancel</string>
+    <string name="transaction_note_label">Note (optional)</string>
+    <string name="transaction_save">Save transaction</string>
+    <string name="transaction_save_changes">Save changes</string>
+    <string name="transaction_delete_cd">Delete transaction</string>
+    <string name="transaction_delete_dialog_title">Delete transaction?</string>
+    <string name="transaction_delete_dialog_body">This permanently removes the transaction record from your device. This action cannot be undone.</string>
+    <string name="transaction_delete_confirm">Delete</string>
+    <string name="transaction_delete_cancel">Cancel</string>
+    <string name="transaction_deleting">Deleting…</string>
+
+    <!-- Transaction validation & submission errors -->
+    <string name="transaction_error_amount_empty">Enter an amount.</string>
+    <string name="transaction_error_amount_format">Enter a valid numeric amount.</string>
+    <string name="transaction_error_amount_non_positive">Amount must be greater than zero.</string>
+    <string name="transaction_error_amount_zero_decimals">This currency does not allow decimal places (entered %1$d).</string>
+    <string name="transaction_error_amount_precision">Too many decimal places (up to %1$d allowed, entered %2$d).</string>
+    <string name="transaction_error_amount_overflow">Amount is too large.</string>
+    <string name="transaction_error_category_required">Select a category.</string>
+    <string name="transaction_error_category_type">Selected category does not match the transaction type.</string>
+    <string name="transaction_error_future_date">Future-dated transactions are not allowed.</string>
+    <string name="transaction_error_submit_validation">Could not save transaction due to invalid input. Please review your entries.</string>
+    <string name="transaction_error_submit_save">Could not save transaction. Your input has been preserved—please try again.</string>
+    <string name="transaction_error_submit_delete">Could not delete transaction. Please try again.</string>
 </resources>

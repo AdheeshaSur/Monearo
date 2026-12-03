@@ -31,13 +31,17 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
 import io.github.adheeshasur.monearo.MonearoApplication
 import io.github.adheeshasur.monearo.R
+import io.github.adheeshasur.monearo.di.AppContainer
 import io.github.adheeshasur.monearo.di.MonearoViewModelFactory
 import io.github.adheeshasur.monearo.feature.budgets.BudgetsScreen
 import io.github.adheeshasur.monearo.feature.dashboard.DashboardScreen
 import io.github.adheeshasur.monearo.feature.reports.ReportsScreen
 import io.github.adheeshasur.monearo.feature.settings.SettingsScreen
+import io.github.adheeshasur.monearo.feature.transactions.TransactionEditorScreen
+import io.github.adheeshasur.monearo.feature.transactions.TransactionEditorViewModel
 import io.github.adheeshasur.monearo.feature.transactions.TransactionsScreen
 import io.github.adheeshasur.monearo.feature.welcome.WelcomeScreen
 import io.github.adheeshasur.monearo.feature.welcome.WelcomeViewModel
@@ -53,6 +57,8 @@ fun MonearoApp(
     startDestination: MonearoRoute = MonearoRoute.Welcome,
     navController: NavHostController = rememberNavController(),
     welcomeViewModelFactory: ViewModelProvider.Factory? = null,
+    appContainer: AppContainer? = null,
+    transactionEditorFactoryProvider: ((Long?) -> ViewModelProvider.Factory)? = null,
 ) {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = backStackEntry?.destination
@@ -63,9 +69,12 @@ fun MonearoApp(
     val isSettings = currentDestination?.hasRoute<MonearoRoute.Settings>() == true
     val showPrimaryChrome = currentTopLevel != null
 
-    val resolvedFactory = welcomeViewModelFactory ?: MonearoViewModelFactory(
-        (LocalContext.current.applicationContext as MonearoApplication).appContainer,
-    )
+    val resolvedContainer = appContainer
+        ?: (LocalContext.current.applicationContext as MonearoApplication).appContainer
+    val resolvedWelcomeFactory = welcomeViewModelFactory
+        ?: MonearoViewModelFactory(resolvedContainer)
+    val resolvedEditorFactoryProvider = transactionEditorFactoryProvider
+        ?: { transactionId -> MonearoViewModelFactory(resolvedContainer, transactionId = transactionId) }
 
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         val useRail = maxWidth >= 600.dp
@@ -160,7 +169,8 @@ fun MonearoApp(
                 MonearoNavHost(
                     navController = navController,
                     startDestination = startDestination,
-                    welcomeViewModelFactory = resolvedFactory,
+                    welcomeViewModelFactory = resolvedWelcomeFactory,
+                    transactionEditorFactoryProvider = resolvedEditorFactoryProvider,
                     modifier = Modifier.weight(1f),
                 )
             }
@@ -173,6 +183,7 @@ private fun MonearoNavHost(
     navController: NavHostController,
     startDestination: MonearoRoute,
     welcomeViewModelFactory: ViewModelProvider.Factory,
+    transactionEditorFactoryProvider: (Long?) -> ViewModelProvider.Factory,
     modifier: Modifier = Modifier,
 ) {
     NavHost(
@@ -196,7 +207,23 @@ private fun MonearoNavHost(
             DashboardScreen()
         }
         composable<MonearoRoute.Transactions> {
-            TransactionsScreen()
+            TransactionsScreen(
+                onAddTransaction = {
+                    navController.navigate(MonearoRoute.TransactionEditor()) {
+                        launchSingleTop = true
+                    }
+                },
+            )
+        }
+        composable<MonearoRoute.TransactionEditor> { entry ->
+            val route = entry.toRoute<MonearoRoute.TransactionEditor>()
+            val editorViewModel: TransactionEditorViewModel = viewModel(
+                factory = transactionEditorFactoryProvider(route.transactionId),
+            )
+            TransactionEditorScreen(
+                viewModel = editorViewModel,
+                onNavigateBack = { navController.navigateUp() },
+            )
         }
         composable<MonearoRoute.Budgets> {
             BudgetsScreen()

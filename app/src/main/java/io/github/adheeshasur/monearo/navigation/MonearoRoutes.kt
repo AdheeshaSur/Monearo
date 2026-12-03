@@ -19,6 +19,9 @@ sealed interface MonearoRoute {
     data object Transactions : MonearoRoute
 
     @Serializable
+    data class TransactionEditor(val transactionId: Long? = null) : MonearoRoute
+
+    @Serializable
     data object Budgets : MonearoRoute
 
     @Serializable

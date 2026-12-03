@@ -2,6 +2,7 @@ package io.github.adheeshasur.monearo.di
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import io.github.adheeshasur.monearo.feature.transactions.TransactionEditorViewModel
 import io.github.adheeshasur.monearo.feature.welcome.WelcomeViewModel
 import io.github.adheeshasur.monearo.navigation.AppEntryViewModel
 
@@ -10,6 +11,7 @@ import io.github.adheeshasur.monearo.navigation.AppEntryViewModel
  */
 class MonearoViewModelFactory(
     private val appContainer: AppContainer,
+    private val transactionId: Long? = null,
 ) : ViewModelProvider.Factory {
 
     @Suppress("UNCHECKED_CAST")
@@ -25,6 +27,17 @@ class MonearoViewModelFactory(
             WelcomeViewModel(
                 preferencesRepository = appContainer.preferencesRepository,
                 currencyRegistry = appContainer.currencyRegistry,
+            ) as T
+        }
+
+        modelClass.isAssignableFrom(TransactionEditorViewModel::class.java) -> {
+            TransactionEditorViewModel(
+                transactionId = transactionId,
+                transactionRepository = appContainer.transactionRepository,
+                categoryRepository = appContainer.categoryRepository,
+                preferencesRepository = appContainer.preferencesRepository,
+                currencyRegistry = appContainer.currencyRegistry,
+                clock = appContainer.clock,
             ) as T
         }
 
