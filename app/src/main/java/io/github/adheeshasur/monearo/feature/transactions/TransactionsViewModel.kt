@@ -2,8 +2,6 @@ package io.github.adheeshasur.monearo.feature.transactions
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import io.github.adheeshasur.monearo.core.formatting.DateFormatter
-import io.github.adheeshasur.monearo.core.formatting.MoneyFormatter
 import io.github.adheeshasur.monearo.core.time.MonearoClock
 import io.github.adheeshasur.monearo.core.time.PeriodBoundaries
 import io.github.adheeshasur.monearo.domain.model.Category
@@ -14,7 +12,6 @@ import io.github.adheeshasur.monearo.domain.money.CurrencyRegistry
 import io.github.adheeshasur.monearo.domain.money.CurrencySpec
 import io.github.adheeshasur.monearo.domain.repository.CategoryRepository
 import io.github.adheeshasur.monearo.domain.repository.TransactionRepository
-import java.time.LocalDate
 import java.time.YearMonth
 import java.util.Locale
 import kotlinx.coroutines.CancellationException
@@ -33,18 +30,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
-
-data class TransactionListItem(
-    val id: Long,
-    val type: TransactionType,
-    val categoryName: String,
-    val isCategoryArchived: Boolean,
-    val transactionDate: LocalDate,
-    val formattedDate: String,
-    val note: String?,
-    val currencyCode: String,
-    val formattedAmount: String,
-)
 
 sealed interface TransactionsContentState {
     data object Loading : TransactionsContentState
@@ -285,21 +270,9 @@ class TransactionsViewModel(
             }
 
         val items = snapshot.transactions.map { transaction ->
-            val category = categoriesById[transaction.categoryId]
-            val signPrefix = when (transaction.type) {
-                TransactionType.EXPENSE -> "-"
-                TransactionType.INCOME -> "+"
-            }
-            TransactionListItem(
-                id = transaction.id,
-                type = transaction.type,
-                categoryName = category?.name.orEmpty(),
-                isCategoryArchived = category?.isArchived == true,
-                transactionDate = transaction.transactionDate,
-                formattedDate = DateFormatter.formatMedium(transaction.transactionDate, locale),
-                note = transaction.note?.takeIf { it.isNotBlank() },
-                currencyCode = transaction.money.currencyCode,
-                formattedAmount = "$signPrefix${MoneyFormatter.format(transaction.money, locale)}",
+            transaction.toTransactionListItem(
+                category = categoriesById[transaction.categoryId],
+                locale = locale,
             )
         }
 

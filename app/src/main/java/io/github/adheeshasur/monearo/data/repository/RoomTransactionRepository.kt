@@ -41,6 +41,12 @@ class RoomTransactionRepository(
         ).map { entities -> entities.map(TransactionEntity::toDomain) }
     }
 
+    override fun observeRecentTransactions(limit: Int): Flow<List<Transaction>> {
+        require(limit > 0) { "Recent transactions limit must be positive, got: $limit" }
+        return transactionDao.observeRecentTransactions(limit)
+            .map { entities -> entities.map(TransactionEntity::toDomain) }
+    }
+
     override fun observeTransactionCount(): Flow<Int> =
         transactionDao.observeTransactionCount()
 

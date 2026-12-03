@@ -38,7 +38,7 @@
 
     <!-- Empty / Phase 1 foundation screen states -->
     <string name="dashboard_empty_title">No transactions yet</string>
-    <string name="dashboard_empty_body">Your ledger starts clean. Transaction recording and local storage will be enabled in the next phase.</string>
+    <string name="dashboard_empty_body">Your ledger starts clean. Record your first income or expense to see currency summaries and category breakdowns.</string>
     <string name="transactions_empty_title">Transactions</string>
     <string name="transactions_empty_body">Add, search, and filter income and expenses across currencies without mixing totals.</string>
     <string name="budgets_empty_title">Monthly Budgets</string>
@@ -128,4 +128,30 @@
     <string name="transactions_edit_action_description">Edit transaction</string>
     <string name="transactions_row_type_date">%1$s · %2$s</string>
     <string name="transactions_currency_option_label">%1$s — %2$s</string>
+
+    <!-- Dashboard (Phase 3 Slice 4) -->
+    <string name="dashboard_loading">Loading dashboard…</string>
+    <string name="dashboard_previous_month">Previous month</string>
+    <string name="dashboard_next_month">Next month</string>
+    <string name="dashboard_return_current_month">Current month</string>
+    <string name="dashboard_currency_header">%1$s · %2$s</string>
+    <plurals name="dashboard_transaction_count">
+        <item quantity="one">%1$d entry</item>
+        <item quantity="other">%1$d entries</item>
+    </plurals>
+    <string name="dashboard_net_balance_label">Net balance</string>
+    <string name="dashboard_net_status_surplus">Surplus</string>
+    <string name="dashboard_net_status_deficit">Deficit</string>
+    <string name="dashboard_net_status_balanced">Balanced</string>
+    <string name="dashboard_income_label">Income</string>
+    <string name="dashboard_expenses_label">Expenses</string>
+    <string name="dashboard_category_spending_title">Spending by category</string>
+    <string name="dashboard_category_amount_percent">%1$s · %2$s</string>
+    <string name="dashboard_no_expenses_for_currency">No expenses recorded in %1$s for this month.</string>
+    <string name="dashboard_recent_transactions_title">Recent transactions</string>
+    <string name="dashboard_view_all">View all</string>
+    <string name="dashboard_empty_period_title">No transactions in %1$s</string>
+    <string name="dashboard_empty_period_body">No income or expenses were recorded in this month. Switch months above or add a new transaction.</string>
+    <string name="dashboard_error_title">Unable to load dashboard</string>
+    <string name="dashboard_error_body">Your financial summaries could not be loaded right now. Please try again.</string>
 </resources>

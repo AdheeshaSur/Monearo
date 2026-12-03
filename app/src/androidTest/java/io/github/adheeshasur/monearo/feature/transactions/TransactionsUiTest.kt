@@ -407,6 +407,12 @@ class TransactionsUiTest {
                     list.map { it.money.currencyCode }.distinct()
                 }
 
+            override fun observeRecentTransactions(limit: Int): Flow<List<Transaction>> =
+                itemsFlow.map { list ->
+                    if (shouldFail) throw IOException("Read error")
+                    list.take(limit)
+                }
+
             override fun observeById(id: Long): Flow<Transaction?> = itemsFlow.map { it.firstOrNull() }
             override suspend fun getById(id: Long): Transaction? = null
             override suspend fun addTransaction(draft: TransactionDraft): Long = 1L

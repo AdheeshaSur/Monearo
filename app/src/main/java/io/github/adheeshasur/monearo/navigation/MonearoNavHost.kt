@@ -38,6 +38,7 @@ import io.github.adheeshasur.monearo.di.AppContainer
 import io.github.adheeshasur.monearo.di.MonearoViewModelFactory
 import io.github.adheeshasur.monearo.feature.budgets.BudgetsScreen
 import io.github.adheeshasur.monearo.feature.dashboard.DashboardScreen
+import io.github.adheeshasur.monearo.feature.dashboard.DashboardViewModel
 import io.github.adheeshasur.monearo.feature.reports.ReportsScreen
 import io.github.adheeshasur.monearo.feature.settings.SettingsScreen
 import io.github.adheeshasur.monearo.feature.transactions.TransactionEditorScreen
@@ -59,6 +60,7 @@ fun MonearoApp(
     navController: NavHostController = rememberNavController(),
     welcomeViewModelFactory: ViewModelProvider.Factory? = null,
     appContainer: AppContainer? = null,
+    dashboardViewModelFactory: ViewModelProvider.Factory? = null,
     transactionsViewModelFactory: ViewModelProvider.Factory? = null,
     transactionEditorFactoryProvider: ((Long?) -> ViewModelProvider.Factory)? = null,
 ) {
@@ -74,6 +76,8 @@ fun MonearoApp(
     val resolvedContainer = appContainer
         ?: (LocalContext.current.applicationContext as MonearoApplication).appContainer
     val resolvedWelcomeFactory = welcomeViewModelFactory
+        ?: MonearoViewModelFactory(resolvedContainer)
+    val resolvedDashboardFactory = dashboardViewModelFactory
         ?: MonearoViewModelFactory(resolvedContainer)
     val resolvedTransactionsFactory = transactionsViewModelFactory
         ?: MonearoViewModelFactory(resolvedContainer)
@@ -174,6 +178,7 @@ fun MonearoApp(
                     navController = navController,
                     startDestination = startDestination,
                     welcomeViewModelFactory = resolvedWelcomeFactory,
+                    dashboardViewModelFactory = resolvedDashboardFactory,
                     transactionsViewModelFactory = resolvedTransactionsFactory,
                     transactionEditorFactoryProvider = resolvedEditorFactoryProvider,
                     modifier = Modifier.weight(1f),
@@ -188,6 +193,7 @@ private fun MonearoNavHost(
     navController: NavHostController,
     startDestination: MonearoRoute,
     welcomeViewModelFactory: ViewModelProvider.Factory,
+    dashboardViewModelFactory: ViewModelProvider.Factory,
     transactionsViewModelFactory: ViewModelProvider.Factory,
     transactionEditorFactoryProvider: (Long?) -> ViewModelProvider.Factory,
     modifier: Modifier = Modifier,
@@ -210,7 +216,27 @@ private fun MonearoNavHost(
             )
         }
         composable<MonearoRoute.Dashboard> {
-            DashboardScreen()
+            val dashboardViewModel: DashboardViewModel = viewModel(
+                factory = dashboardViewModelFactory,
+            )
+            DashboardScreen(
+                viewModel = dashboardViewModel,
+                onAddTransaction = {
+                    navController.navigate(MonearoRoute.TransactionEditor()) {
+                        launchSingleTop = true
+                    }
+                },
+                onEditTransaction = { transactionId ->
+                    navController.navigate(
+                        MonearoRoute.TransactionEditor(transactionId = transactionId),
+                    ) {
+                        launchSingleTop = true
+                    }
+                },
+                onViewAllTransactions = {
+                    navigateToTopLevel(navController, TopLevelDestination.TRANSACTIONS)
+                },
+            )
         }
         composable<MonearoRoute.Transactions> {
             val transactionsViewModel: TransactionsViewModel = viewModel(

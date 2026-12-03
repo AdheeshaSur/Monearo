@@ -34,6 +34,15 @@ interface TransactionDao {
         searchPattern: String,
     ): Flow<List<TransactionEntity>>
 
+    @Query(
+        """
+        SELECT * FROM transactions
+        ORDER BY transaction_date DESC, created_at_epoch_millis DESC, id DESC
+        LIMIT :limit
+        """,
+    )
+    fun observeRecentTransactions(limit: Int): Flow<List<TransactionEntity>>
+
     @Query("SELECT COUNT(*) FROM transactions")
     fun observeTransactionCount(): Flow<Int>
 

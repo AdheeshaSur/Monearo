@@ -56,6 +56,18 @@ class FakeTransactionRepository(
             )
         }
 
+    override fun observeRecentTransactions(limit: Int): Flow<List<Transaction>> {
+        require(limit > 0) { "Recent transactions limit must be positive, got: $limit" }
+        return state.map { list ->
+            observeError?.let { throw it }
+            list.sortedWith(
+                compareByDescending<Transaction> { it.transactionDate }
+                    .thenByDescending { it.createdAtEpochMillis }
+                    .thenByDescending { it.id },
+            ).take(limit)
+        }
+    }
+
     override fun observeTransactionCount(): Flow<Int> =
         state.map { list ->
             observeError?.let { throw it }
