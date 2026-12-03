@@ -1,0 +1,36 @@
+<resources>
+    <string name="app_name">Monearo</string>
+    <string name="app_tagline">Your Money. Your Control.</string>
+
+    <!-- Top-level navigation -->
+    <string name="nav_dashboard">Dashboard</string>
+    <string name="nav_transactions">Transactions</string>
+    <string name="nav_budgets">Budgets</string>
+    <string name="nav_reports">Reports</string>
+    <string name="nav_settings">Settings</string>
+    <string name="nav_back">Navigate back</string>
+
+    <!-- Initial welcome / dashboard foundation -->
+    <string name="welcome_title">Private, offline personal finance</string>
+    <string name="welcome_body">Your financial records stay on your device by default. Track multi-currency income and expenses, set monthly budgets, and export backups whenever you choose.</string>
+    <string name="trust_offline_title">Works offline</string>
+    <string name="trust_offline_body">No account required, no internet permission, and no cloud sync.</string>
+    <string name="trust_accuracy_title">Exact currency math</string>
+    <string name="trust_accuracy_body">Amounts are stored in exact integer minor units per ISO 4217 currency without mixing currencies.</string>
+    <string name="trust_ownership_title">Full data ownership</string>
+    <string name="trust_ownership_body">Export transactions to CSV or create and restore versioned JSON backups locally.</string>
+
+    <!-- Empty / Phase 1 foundation screen states -->
+    <string name="dashboard_empty_title">No transactions yet</string>
+    <string name="dashboard_empty_body">Your ledger starts clean. Transaction recording and local storage will be enabled in the next phase.</string>
+    <string name="transactions_empty_title">Transactions</string>
+    <string name="transactions_empty_body">Add, search, and filter income and expenses across currencies without mixing totals.</string>
+    <string name="budgets_empty_title">Monthly Budgets</string>
+    <string name="budgets_empty_body" formatted="false">Repeating calendar-month overall and category budgets with in-app warnings at 80% and 100%.</string>
+    <string name="reports_empty_title">Spending Reports</string>
+    <string name="reports_empty_body">Period summaries, category breakdowns, and month-to-month comparisons grouped by currency.</string>
+    <string name="settings_title">Settings</string>
+    <string name="settings_body">Preferred default currency, theme, category management, CSV export, and JSON backup/restore will appear here.</string>
+    <string name="cta_open_settings">Open settings</string>
+    <string name="cta_get_started">Continue to Dashboard</string>
+</resources>

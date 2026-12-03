@@ -44,46 +44,49 @@ The product must not assume a particular country, bank, language, or income leve
 
 ### 5.1 First launch and settings
 - No account creation or sign-in.
-- Let the user select a preferred currency during first-run setup; suggest the device locale's currency but allow manual selection.
+- Let the user select a preferred currency during first-run setup; suggest the device locale's currency but allow manual selection. This preferred currency serves as the default currency for new transactions and budgets.
 - Use the device language/locale for formatting where supported.
 - Let the user change preferred currency and theme later.
 - Explain that records are stored locally and can be exported by the user.
+- Start with a clean transaction database; never insert fake financial transactions.
 
 ### 5.2 Dashboard
-- Show selected-period income, expenses, and net balance.
+- Show selected-period income, expenses, and net balance grouped cleanly by currency (never combining different currencies into one total).
 - Show recent transactions.
-- Show a category spending summary.
+- Show a category spending summary (per currency).
 - Allow period selection (at minimum current month and previous month).
 - Show helpful empty states for a new user.
 
 ### 5.3 Transactions
 - Add, view, edit, and delete income and expense transactions.
-- Required fields: type, amount, date, and category.
+- Required fields: type, amount, currency (defaults to preferred currency), date (`LocalDate` only; no time selection in MVP; disallow future-dated actual transactions), and category.
 - Optional field: note.
+- Store audit timestamps (`createdAt`, `updatedAt`) separately from the transaction `LocalDate`.
 - Provide a fast-entry flow with sensible defaults and a numeric amount input.
-- Support transaction search and basic date/category filters.
-- Use seeded default categories that the user can rename, add, or delete safely.
+- Support transaction search and basic date/category/currency filters.
+- Seed default categories (`Expense`: Food & Dining, Groceries, Transport, Housing & Utilities, Health, Shopping, Education, Entertainment, Personal Care, Travel, Other; `Income`: Salary, Freelance, Business, Gifts, Other) that the user can rename, add, archive, or delete safely.
+- Archive categories containing transactions rather than silently deleting transaction history; allow hard deletion only when no transactions or budgets reference the category.
 - Confirm destructive actions where data could be lost.
 
 ### 5.4 Budgets
-- Create an overall monthly spending budget.
+- Create an overall monthly spending budget (calendar month; monthly budget templates repeat each month with no carry-over in MVP).
 - Optionally create monthly budgets for expense categories.
 - Show amount spent, remaining amount, and progress.
-- Show a clear warning when a budget threshold is reached; notifications are optional and must be user-controlled.
-- Budgets use the user's selected primary currency in the first release.
+- Show clear in-app warnings when spending reaches 80% and 100% of a budget; no Android system notifications are included in the MVP.
+- Budgets track spending in the budget's currency (defaulting to the user's preferred currency) and never combine transactions from different currencies.
 
 ### 5.5 Reports
-- Income vs. expenses for a selected period.
-- Spending grouped by category.
-- Basic month-to-month comparison.
+- Income vs. expenses for a selected period, grouped per currency.
+- Spending grouped by category (per currency).
+- Basic month-to-month comparison (per currency).
 - All totals must be calculated from exact stored amounts.
 - Do not aggregate transactions from different currencies without an explicit conversion.
 
 ### 5.6 Data ownership
-- Export transactions to CSV.
-- Provide a user-controlled backup and restore path using a documented file format.
+- Export transactions to CSV (export-only).
+- Provide a user-controlled versioned JSON full backup and restore path using a documented file format.
 - Use Android's Storage Access Framework; do not request broad storage permission.
-- Explain restore behavior and confirm before replacing existing data.
+- Validate JSON backup data completely before performing an atomic database replacement, explain restore behavior, and ask for confirmation before replacing existing data.
 - A backup must include schema/version metadata so future app versions can validate and migrate it.
 
 ## 6. Global currency and localization requirements
@@ -91,10 +94,10 @@ The product must not assume a particular country, bank, language, or income leve
 ### Currency
 - Use ISO 4217 currency codes; do not identify a currency by symbol alone.
 - Support currencies available from Android/Java currency data at runtime, with graceful handling of obsolete or unknown codes.
-- Store the amount as integer minor units plus the currency code and scale used at entry.
-- Use the selected primary currency throughout the MVP.
+- Support multiple currencies per transaction; store the amount as integer minor units plus the currency code and fraction-digit scale used at entry.
+- Use the user's preferred currency as the default for new transactions and budgets.
 - Preserve the original amount and currency when the preferred currency changes; changing a display preference must never silently convert stored transactions.
-- Multi-currency transaction entry and foreign-exchange conversion are future scope. If multi-currency support is later implemented, totals must be grouped by currency unless the user explicitly converts them using a recorded rate and date.
+- Never combine different currencies in totals, dashboards, budgets, or reports; group totals by currency instead. Automatic exchange-rate conversion is out of scope for the MVP.
 
 ### Locale and language
 - English is the initial release language.
@@ -137,10 +140,10 @@ The product must not assume a particular country, bank, language, or income leve
 10. Automated tests cover money arithmetic, totals, budgets, and date boundaries.
 11. No ads, tracking SDKs, bank connections, or external AI APIs are included.
 
-## 10. Proposed decisions requiring product-owner confirmation
+## 10. Approved MVP decisions (recorded in docs/DECISIONS.md)
 
-- Whether the first release should use one primary currency per installation (recommended for a reliable MVP) or allow different currencies per transaction immediately.
-- Whether the first release includes JSON backup/restore alongside CSV export.
-- Whether budget notifications are enabled by default or opt-in.
+- **Multi-currency transactions (`D-013`):** Each transaction stores its own ISO 4217 currency code and scale; preferred currency is the default for new entries; totals never mix currencies and there is no automatic FX conversion.
+- **Backup scope (`D-008`):** CSV export (export-only) plus versioned JSON full backup/restore validated before atomic database replacement.
+- **Budget warnings (`D-014`):** In-app warnings at 80% and 100%; no Android system notifications in MVP.
 
 Do not silently expand the MVP. Record approved scope changes in docs/DECISIONS.md.
